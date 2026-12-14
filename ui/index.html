@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Selah Keys</title>
+<style>
+/* Selah Keys móvil · "Consola nocturna" adaptada a pantalla táctil horizontal */
+:root{--bg:#0D1015;--pn:#151922;--pn2:#1C212B;--ln:#232835;--ln2:#2F3646;--tx:#E8EBF0;--tx2:#B4BAC6;--mu:#8B93A3;--ac:#9BE15D;--onac:#0D1015;--cap:#D6DAE1;--warn:#F5A524;--well:#0A0C10;--red:#E5484D;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:1px solid var(--ln2);background:var(--pn2);border-radius:8px;padding:0 10px;white-space:nowrap}
+button:active{filter:brightness(1.25)}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.lbl{font-size:10.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.on{border-color:var(--ac)!important;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--pn))}
+.pri{border:0;background:var(--ac);color:var(--onac);font-weight:700}
+.warnb{border-color:#5A3A12;color:var(--warn);background:#21190E}
+.app{height:100vh;display:flex;flex-direction:column}
+/* barra superior */
+.top{height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--ln)}
+.logo{display:flex;align-items:center;gap:8px;flex:none;font-weight:700;font-size:14px;line-height:1.1}
+.logo small{display:block;font-weight:400;font-size:10px;color:var(--mu)}
+.now{flex:1;display:flex;align-items:baseline;gap:8px;overflow:hidden}
+.now .song{font-size:17px;font-weight:600}
+.now .part{color:var(--ac);font-weight:600;flex:none}
+.stat{height:44px;min-width:64px;border-radius:8px;border:1px solid var(--ln);background:var(--pn);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 8px}
+.stat .lbl{font-size:9px}
+.stat b{font-size:15px}
+.beat{display:flex;gap:3px;height:4px;margin-top:2px}
+.beat i{width:4px;height:4px;border-radius:50%;background:var(--ln2)}
+.beat i.lit{background:var(--ac)}
+.beat i.lit.one{background:var(--warn)}
+.tr{display:flex;align-items:center;height:44px;border:1px solid var(--ln);background:var(--pn);border-radius:8px}
+.tr button{border:0;background:none;width:32px;height:44px;font-size:18px;padding:0}
+.tr span{display:flex;flex-direction:column;align-items:center;width:40px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ln2);display:inline-block}
+.dot.ok{background:#9BE15D}.dot.net{background:#5CC8F0}
+.panic{height:44px;width:84px;border:0;background:var(--red);color:#fff;font-weight:800;letter-spacing:.04em}
+/* cuerpo */
+.body{flex:1;min-height:0;display:flex;gap:10px;padding:8px 12px 0}
+.side{width:160px;flex:none;display:flex;flex-direction:column;gap:6px;min-height:0}
+.songcard{border:1px solid var(--ac);border-radius:10px;padding:7px 9px;background:var(--pn);text-align:left;height:auto;min-height:46px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.grid2 button{height:44px;padding:0 4px;font-size:12.5px}
+.parts{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.parts button{height:44px;flex:none;text-align:left;font-weight:600;font-size:14px;padding:0 12px}
+.parts button.cur{background:var(--ac);border-color:var(--ac);color:var(--onac)}
+.main{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.strips{flex:1;min-height:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.strip{background:var(--pn);border:1px solid var(--ln);border-top:3px solid var(--c);border-radius:10px;padding:7px 6px 6px;display:flex;flex-direction:column;gap:5px;min-height:0}
+.strip.off{opacity:.5}
+.strip .hd{display:flex;align-items:center;gap:5px;border:0;background:none;padding:0;height:auto;text-align:left;flex-direction:column;align-items:stretch}
+.strip .nm{display:flex;align-items:center;gap:5px}
+.strip .nm i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.strip .nm b{font-size:13px}
+.badge{font-size:9px;font-weight:700;letter-spacing:.05em;padding:1px 4px;border-radius:4px;border:1px solid var(--c);color:var(--c);flex:none}
+.chips{display:flex;gap:3px;font-size:9.5px;color:var(--mu)}
+.chips span{padding:1px 4px;border-radius:4px;background:var(--pn2)}
+.chips span.act{color:var(--tx)}
+.fz{flex:1;min-height:0;display:flex;justify-content:center;gap:8px;padding:6px 0;touch-action:none}
+.fader{position:relative;width:38px;height:100%;touch-action:none}
+.fader .track{position:absolute;left:17px;top:0;bottom:0;width:4px;border-radius:2px;background:var(--well)}
+.fader .zero{position:absolute;left:8px;width:22px;height:1px;background:var(--ln2)}
+.fader .cap{position:absolute;left:0;width:38px;height:24px;margin-top:-12px;border-radius:5px;background:var(--cap);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.meter{position:relative;width:6px;height:100%;border-radius:3px;background:var(--well);overflow:hidden}
+.meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--c);opacity:.85}
+.db{text-align:center;font-size:12px}
+.ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.ms button{height:40px;font-weight:700;font-size:12px;padding:0}
+.ms .m.act{background:#3A2A0E;border-color:var(--warn);color:var(--warn)}
+.ms .s.act{background:#10283A;border-color:#5CC8F0;color:#5CC8F0}
+.empty{border:1px dashed var(--ln2);border-radius:10px;background:transparent;color:var(--mu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:auto}
+.empty b{font-size:22px;font-weight:400}
+/* pads */
+.deck{flex:none;height:126px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);padding:9px 10px;display:flex;flex-direction:column;gap:8px}
+.deckh{display:flex;align-items:center;gap:10px}
+.deckh button{height:30px;font-size:12px}
+.slider{position:relative;height:30px;width:130px;touch-action:none;display:flex;align-items:center}
+.slider .bar{position:relative;width:100%;height:6px;border-radius:3px;background:var(--well)}
+.slider .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--ac)}
+.keys{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+.keys button{font-weight:600;font-size:14px;padding:0;height:auto}
+.keys button.cur{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--pn));color:var(--ac)}
+.keys button.miss{color:var(--mu);border-style:dashed}
+/* zonas */
+.zones{flex:none;height:112px;margin:8px 12px 10px;display:flex;gap:10px}
+.zones .info{width:160px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:11px;color:var(--mu)}
+.kbwrap{flex:1;display:flex;flex-direction:column;gap:3px}
+.zbar{position:relative;height:var(--zh,7px)}
+.zbar i{position:absolute;top:0;height:100%;border-radius:4px}
+.kb{position:relative;flex:1;display:flex;gap:1px;border-radius:4px;overflow:hidden;margin-top:3px}
+.kb .w{flex:1;background:#E8EBF0;border-radius:0 0 3px 3px;position:relative}
+.kb .w span{position:absolute;bottom:2px;left:2px;font-size:8px;color:#5B6270}
+.kb .b{position:absolute;top:0;height:58%;width:2%;background:#14161B;border-radius:0 0 2px 2px}
+.kb .w.down{background:var(--ac)}.kb .b.down{background:var(--ac)}
+.preview{position:fixed;right:10px;bottom:8px;background:#21190E;color:var(--warn);border:1px solid #5A3A12;border-radius:6px;padding:3px 8px;font-size:11px;z-index:5}
+/* hojas (editor, ajustes) */
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column}
+.sheet header{height:56px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--ln)}
+.sheet header h1{margin:0;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}
+.sheet header .note{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sheet header button{height:44px}
+.cols{flex:1;min-height:0;display:grid;gap:10px;padding:10px 12px 12px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.src{min-height:48px;text-align:left;padding:7px 10px;border-radius:10px}
+.src div{font-size:11px;color:var(--mu)}
+.list{display:flex;flex-direction:column;gap:5px}
+.list button{min-height:40px;text-align:left;display:flex;align-items:center;gap:8px}
+.list button.cur{border-color:var(--ac);color:var(--ac)}
+.list .sz{margin-left:auto;font-size:11px;color:var(--mu)}
+.presets{border:1px solid var(--ln);border-radius:8px;background:var(--well);max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.presets button{display:flex;gap:8px;width:100%;height:38px;align-items:center;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:none;text-align:left}
+.presets button.cur{background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac)}
+.row{display:flex;align-items:center;gap:8px;min-height:40px}
+.row>span:first-child{flex:1}
+.seg{display:flex;border:1px solid var(--ln2);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;height:40px;background:var(--pn2);padding:0 10px}
+.seg button.cur{background:var(--ac);color:var(--onac);font-weight:700}
+.step{display:flex;align-items:center;border:1px solid var(--ln2);border-radius:8px;background:var(--pn2)}
+.step button{border:0;background:none;width:44px;height:40px;font-size:18px;padding:0}
+.step b{width:44px;text-align:center}
+.tog{width:52px;height:30px;border-radius:15px;background:var(--ln2);position:relative;border:0;padding:0;flex:none}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:var(--tx2);transition:left .12s}
+.tog.act{background:var(--ac)}.tog.act::after{left:25px;background:var(--onac)}
+.range2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.range2>div{border:1px solid var(--ln2);border-radius:8px;padding:6px 10px;background:var(--pn2)}
+.range2 b{font-size:18px}
+.range2 button{height:32px;font-size:12px;margin-top:4px;width:100%}
+.range2 button.listen{border-color:var(--warn);color:var(--warn)}
+.group{border:1px solid var(--ln);border-radius:10px;background:var(--pn2);padding:8px 10px}
+.group .gh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.group .gh b{font-size:13px}
+.group .gh span{font-size:11px;color:var(--mu);flex:1}
+.knobs{display:flex;justify-content:space-between}
+.knob{width:62px;display:flex;flex-direction:column;align-items:center;gap:1px;touch-action:none}
+.knob span{font-size:11px}.knob em{font-style:normal;font-size:10.5px;color:var(--mu)}
+.hslider{display:flex;align-items:center;gap:10px;min-height:40px}
+.hslider>span:first-child{width:72px;flex:none}
+.hslider .slider{flex:1;width:auto}
+.hslider em{font-style:normal;width:64px;text-align:right}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatches button{width:32px;height:32px;border-radius:50%;padding:0}
+.swatches button.cur{outline:2px solid var(--tx);outline-offset:2px}
+.tabs{display:flex;gap:6px}
+.tabs button{height:40px}
+.note{font-size:11px;color:var(--mu)}
+/* diálogos */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:center;justify-content:center}
+.box{width:420px;max-width:92vw;background:var(--pn);border:1px solid var(--ln2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.box h2{margin:0;font-size:16px}
+.box input{height:44px;border-radius:8px;border:1px solid var(--ln2);background:var(--pn2);padding:0 12px;font-size:16px;-webkit-user-select:text;user-select:text}
+.box .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.box .acts button{height:44px;padding:0 16px}
+.box .opts{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto}
+.box .opts button{height:44px;text-align:left}
+.toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:var(--pn2);border:1px solid var(--ln2);border-radius:10px;padding:10px 16px;z-index:60;max-width:80vw;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast.err{border-color:#5A2A24;color:#FF8A6B}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="var(--pn2)"/><rect x="6.5" y="6.5" width="5.2" height="17" rx="1" fill="var(--tx)"/><rect x="12.4" y="6.5" width="5.2" height="17" rx="1" fill="var(--tx)"/><rect x="18.3" y="6.5" width="5.2" height="17" rx="1" fill="var(--tx)"/><rect x="10.1" y="6.5" width="3.6" height="10.5" rx=".8" fill="var(--ac)"/><rect x="16.2" y="6.5" width="3.6" height="10.5" rx=".8" fill="var(--ac)"/></svg><div><span id="brand">Selah Keys</span><small id="ver">iPad</small></div></div>
+    <div class="now"><span class="song ell" id="songName">—</span><span class="part" id="partName"></span></div>
+    <button class="stat" id="bTempo" aria-label="Tempo"><span class="lbl">Tempo <span id="beats">4/4</span></span><b class="mono" id="bpm">72</b><span class="beat" id="beatDots"></span></button>
+    <button style="height:44px;width:52px;font-weight:600" id="bTap">Tap</button>
+    <div class="tr"><button id="trDown" aria-label="Bajar semitono">−</button><span><span class="lbl" style="font-size:9px">Transp.</span><b class="mono" id="trVal">0</b></span><button id="trUp" aria-label="Subir semitono">+</button></div>
+    <button style="height:44px;width:64px;font-weight:600" id="bClick">Click</button>
+    <button class="stat" id="bMidi" style="width:96px"><span class="lbl">MIDI</span><span style="font-size:11px;display:flex;gap:5px;align-items:center"><i class="dot" id="dKeys"></i>Teclado<i class="dot" id="dNet"></i>Red</span></button>
+    <button id="bSettings" aria-label="Ajustes" style="width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--tx2)" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 15H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
+    <button class="panic" id="bPanic">PÁNICO</button>
+  </header>
+
+  <div class="body">
+    <aside class="side">
+      <span class="lbl" id="setlistLbl">Setlist</span>
+      <button class="songcard" id="songCard"><div class="ell" style="font-weight:600" id="songTitle">—</div><div style="font-size:11px;color:var(--mu)" id="songMeta"></div></button>
+      <div class="grid2"><button id="songPrev">◀ Canción</button><button id="songNext">Canción ▶</button></div>
+      <div style="display:flex;align-items:center;margin-top:4px"><span class="lbl" style="flex:1">Partes</span><button id="partAdd" style="height:28px;font-size:12px">+ Parte</button></div>
+      <div class="parts" id="parts"></div>
+      <div class="grid2" style="padding-bottom:6px"><button id="partPrev" style="height:48px">◀ Parte</button><button id="partNext" style="height:48px">Parte ▶</button></div>
+    </aside>
+    <main class="main">
+      <div class="strips" id="strips"></div>
+      <section class="deck">
+        <div class="deckh">
+          <span class="lbl">Pads atmosféricos</span>
+          <button id="padSet">Set: —</button>
+          <span style="flex:1"></span>
+          <span class="lbl">Vol</span>
+          <div class="slider" id="padVol"><div class="bar"><i></i></div></div>
+          <button id="padFade">Fundido 3 s</button>
+          <button class="warnb" id="padStop">Detener</button>
+        </div>
+        <div class="keys" id="padKeys"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="zones">
+    <div class="info"><span class="lbl">Zonas · teclado</span><span>Toca una franja para ajustar su capa</span></div>
+    <div class="kbwrap"><div id="zbars" style="display:flex;flex-direction:column;gap:3px"></div><div class="kb" id="kb"></div></div>
+  </footer>
+</div>
+
+<div class="sheet" id="editor" hidden></div>
+<div class="sheet" id="settings" hidden></div>
+<div class="preview" id="previewBadge" hidden>Vista previa sin motor de audio</div>
+
+<script>
+'use strict';
+/* ================= Puente con el motor (JUCE) ================= */
+const NATIVE=!!(window.__JUCE__&&window.__JUCE__.backend);
+const INIT=(NATIVE&&window.__JUCE__.initialisationData)||{};
+const pending=new Map();let promiseId=0;
+if(NATIVE)window.__JUCE__.backend.addEventListener('__juce__complete',({promiseId:id,result})=>{const p=pending.get(id);if(p){pending.delete(id);p(result)}});
+function call(name,...params){
+  if(!NATIVE)return Promise.resolve(Mock.call(name,params));
+  return new Promise(res=>{const id=promiseId++;pending.set(id,res);window.__JUCE__.backend.emitEvent('__juce__invoke',{name,params,resultId:id})})}
+function onNative(ev,fn){if(NATIVE)window.__JUCE__.backend.addEventListener(ev,fn);else Mock.listen(ev,fn)}
+
+/* ================= Motor simulado (vista previa en el navegador) ================= */
+const Mock=(()=>{
+  const strip=()=>({vol:.8,pan:0,trim:0,sendA:.35,sendB:0,mute:false,solo:false,phase:false,mono:false});
+  const eq=()=>[{t:0,f:80,g:0,q:.71,on:false},{t:1,f:120,g:0,q:.7,on:true},{t:2,f:1000,g:0,q:.8,on:true},{t:4,f:16000,g:0,q:.71,on:false},{t:3,f:8000,g:0,q:.7,on:true}];
+  const files={'Grand Piano.sf2':['Grand Piano','Bright Piano','Piano Suave'],'Strings Ens.sf2':['Strings','Slow Strings'],'Fingered Bass.sf2':['Fingered Bass'],'Pads y Leads.sf2':['Warm Pad','Choir Pad','Soft Lead']};
+  const st={tr:0,bpm:72,beats:4,metro:false,clickVol:.7,clickOn:true,clickOut:0,room:.7,damp:.4,dlyDiv:.75,dlyFb:.4,master:strip(),fxA:strip(),fxB:strip(),padsStrip:Object.assign(strip(),{vol:.7}),
+    layers:[...Array(8)].map((_,i)=>({id:'l'+i,sf:'',preset:0,presetName:'',loaded:false,error:'',on:true,lo:0,hi:127,oct:0,semi:0,vel:1,noSus:false,midiCh:0,strip:strip(),eqOn:true,eq:eq(),compOn:false,comp:{thr:-18,ratio:3,atk:10,rel:150,makeup:0}})),
+    pads:{sets:[{id:1,name:'Cálido',files:'C C# D D# E F F# G G# A A# B'.split(' ').map((k,i)=>({name:i===8?'':'Calido '+k+'.mp3',ok:i!==8}))},{id:2,name:'Shimmer',files:[...Array(12)].map((_,i)=>({name:'Shimmer '+i+'.mp3',ok:true}))}],active:1,key:-1,fade:3}};
+  const load=(i,f,p,zone)=>{const L=st.layers[i];L.sf=f;L.preset=p;L.presetName=files[f][p];L.loaded=true;if(zone){L.lo=zone[0];L.hi=zone[1]}};
+  load(0,'Grand Piano.sf2',0,[48,96]);load(1,'Strings Ens.sf2',0,[48,96]);st.layers[1].strip.vol=.62;load(2,'Pads y Leads.sf2',0,[36,96]);load(3,'Fingered Bass.sf2',0,[36,47]);st.layers[3].strip.sendA=0;
+  const listeners={};let beat=-1;
+  setInterval(()=>{if(st.metro)beat=(beat+1)%st.beats;},60000/72);
+  setInterval(()=>{const m={layers:st.layers.map(l=>l.loaded&&!l.strip.mute?Math.random()*.5*l.strip.vol:0),voices:st.layers.map(()=>0),masterL:.3,masterR:.3,pads:st.pads.key>=0?.3:0,load:.12,beat:st.metro?beat:-1,padKey:st.pads.key};(listeners.tick||[]).forEach(f=>f({meters:m}))},1000/15);
+  function setParam(p,v){const [id,...rest]=p.split('.');const k=rest.join('.');
+    if(!k){st[id]=v;return true}
+    const tgt=id==='pads'?st.padsStrip:st[id]?st[id]:st.layers[+id.slice(1)];
+    if(!tgt)return false;
+    if(tgt.strip&&k in tgt.strip){tgt.strip[k]=v;return true}
+    if(k.startsWith('eq.')){const [,b,f]=k.split('.');tgt.eq[+b.slice(1)][f]=v;return true}
+    if(k.startsWith('comp.')){tgt.comp[k.slice(5)]=v;return true}
+    tgt[k]=v;return true}
+  return{listen(ev,f){(listeners[ev]=listeners[ev]||[]).push(f)},
+    call(name,a){switch(name){
+      case'getState':return JSON.parse(JSON.stringify(st));
+      case'getDeviceInfo':return{name:'Vista previa',type:'—',rate:48000,buffer:256,buffers:[64,128,256,512],rates:[44100,48000],outputs:2,latencyMs:7.9,cpu:.12,overloads:0,sf2MB:79,midiInputs:['Alesis V49','Network Session 1'],networkMidi:'iPad de Luis'};
+      case'setParam':return setParam(a[0],a[1]);
+      case'setParams':Object.entries(a[0]).forEach(([k,v])=>setParam(k,v));return 1;
+      case'listSf2':return Object.keys(files).map((f,i)=>({file:f,mb:[42,28,9,15][i]}));
+      case'sf2Presets':return{presets:files[a[0]]||[],error:''};
+      case'loadSf2':load(a[0],a[1],a[2]);return'';
+      case'clearLayer':Object.assign(st.layers[a[0]],{sf:'',loaded:false,presetName:''});return true;
+      case'padPlay':{const s=st.pads.sets.find(x=>x.id===st.pads.active);if(!s.files[a[0]].ok)return'El set "'+s.name+'" no tiene audio para esa tonalidad.';st.pads.key=a[0];return''}
+      case'padStop':st.pads.key=-1;return true;
+      case'padSelect':st.pads.active=a[0];return'';
+      case'padRescan':return[];
+      case'importSf2':return{ok:[],bad:[]};
+      case'importPads':return{ok:[],bad:[],problems:[]};
+      case'deleteSf2':return'';
+      case'loadUi':try{return localStorage.getItem('selahMovilUi')||''}catch(e){return''}
+      case'saveUi':try{localStorage.setItem('selahMovilUi',a[0])}catch(e){}return true;
+      default:return true}}};
+})();
+
+/* ================= Utilidades ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const PALETTE=['#9BE15D','#5CC8F0','#B49CFF','#F5A524','#FF8A6B','#4FD1B5','#F28FC5','#7AA2FF'];
+const NOTE_ES=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const NOTE_EN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const noteName=n=>NOTE_EN[n%12]+(Math.floor(n/12)-1);
+const faderDb=v=>v<=0.0005?'-∞':(40*Math.log10(v/.8)).toFixed(1);
+const KB_LO=36,KB_HI=84;      // Alesis V49: C2–C6
+let S=null;                   // estado del motor
+let U=null;                   // estado de la interfaz (canciones, nombres de capas…)
+let DEV={};
+function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),err?4200:2200)}
+function setParam(p,v){call('setParam',p,v)}
+let rafQ={};function setParamSoon(p,v){const first=!(p in rafQ);rafQ[p]=v;if(first)requestAnimationFrame(()=>{const q=rafQ;rafQ={};call('setParams',q)})}
+
+/* diálogos propios (el visor web del iPad no muestra prompt/confirm) */
+function dialog({title,text,input,value,options,ok='Aceptar',cancel='Cancelar',danger}){
+  return new Promise(res=>{
+    const m=document.createElement('div');m.className='modal';
+    m.innerHTML=`<div class="box"><h2>${esc(title)}</h2>${text?`<div style="color:var(--tx2)">${esc(text)}</div>`:''}${input?`<input id="dlgIn" value="${esc(value||'')}" autocomplete="off">`:''}${options?`<div class="opts">${options.map((o,i)=>`<button data-i="${i}" class="${o.cur?'on':''}">${esc(o.label)}</button>`).join('')}</div>`:''}<div class="acts">${cancel?`<button data-x="0">${esc(cancel)}</button>`:''}${ok&&!options?`<button data-x="1" class="${danger?'warnb':'pri'}">${esc(ok)}</button>`:''}</div></div>`;
+    document.body.appendChild(m);
+    const inp=m.querySelector('#dlgIn');if(inp){setTimeout(()=>{inp.focus();inp.select()},50);inp.addEventListener('keydown',e=>{if(e.key==='Enter')done(true)})}
+    function done(okd,i){m.remove();res(options?(i??null):okd?(input?inp.value.trim():true):null)}
+    m.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===m)return done(false);if(!b)return;if(b.dataset.i!==undefined)return done(true,+b.dataset.i);done(b.dataset.x==='1')});
+  })}
+
+/* ================= Estado de la interfaz ================= */
+function defaultUi(){return{
+  layers:[...Array(8)].map((_,i)=>({name:'',color:PALETTE[i]})),
+  songs:[{name:'Canción 1',key:'Do',bpm:72,beats:4,parts:[{name:'Intro',mix:null},{name:'Verso',mix:null},{name:'Coro',mix:null}]}],
+  cur:{song:0,part:0},theme:'noche',padFade:3}}
+let saveTimer=0;function saveUi(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>call('saveUi',JSON.stringify(U)),400)}
+const song=()=>U.songs[U.cur.song]||U.songs[0];
+const layerName=i=>U.layers[i].name||S.layers[i].presetName||('Capa '+(i+1));
+
+/* ================= Barra superior ================= */
+function renderTop(){
+  $('#bpm').textContent=Math.round(S.bpm);$('#beats').textContent=S.beats+'/4';
+  $('#beatDots').innerHTML=[...Array(S.beats)].map(()=>'<i></i>').join('');
+  $('#trVal').textContent=(S.tr>0?'+':'')+S.tr;
+  $('#bClick').classList.toggle('on',!!S.metro);
+  const sg=song();$('#songName').textContent=sg.name;$('#partName').textContent=sg.parts[U.cur.part]?'· '+sg.parts[U.cur.part].name:'';
+  $('#songTitle').textContent=(U.cur.song+1)+' · '+sg.name;$('#songMeta').textContent=sg.key+' · '+sg.bpm+' bpm · '+sg.beats+'/4';
+  $('#setlistLbl').textContent='Setlist · '+U.songs.length+(U.songs.length===1?' canción':' canciones');
+}
+let taps=[];
+$('#bTap').onclick=()=>{const t=performance.now();if(taps.length&&t-taps[taps.length-1]>2000)taps=[];taps.push(t);if(taps.length>5)taps.shift();
+  if(taps.length>=2){const d=(taps[taps.length-1]-taps[0])/(taps.length-1);const b=clamp(Math.round(60000/d),30,300);S.bpm=b;setParam('bpm',b);song().bpm=b;saveUi();renderTop()}};
+$('#bTempo').onclick=async()=>{const v=await dialog({title:'Tempo y compás',text:'Escribe el tempo (bpm). Para el compás usa por ejemplo 72 3/4.',input:true,value:Math.round(S.bpm)+' '+S.beats+'/4'});
+  if(v==null)return;const m=v.match(/(\d+(?:\.\d+)?)(?:\s+(\d+)\s*\/\s*4)?/);if(!m)return;
+  S.bpm=clamp(+m[1],30,300);if(m[2])S.beats=clamp(+m[2],1,16);call('setParams',{bpm:S.bpm,beats:S.beats});Object.assign(song(),{bpm:Math.round(S.bpm),beats:S.beats});saveUi();renderTop()};
+$('#trDown').onclick=()=>{S.tr=clamp(S.tr-1,-12,12);setParam('tr',S.tr);renderTop()};
+$('#trUp').onclick=()=>{S.tr=clamp(S.tr+1,-12,12);setParam('tr',S.tr);renderTop()};
+$('#bClick').onclick=()=>{S.metro=!S.metro;setParam('metro',S.metro);renderTop()};
+$('#bPanic').onclick=()=>{call('panic');S.pads.key=-1;renderPads();toast('Todo en silencio')};
+$('#bSettings').onclick=()=>openSettings('audio');
+$('#bMidi').onclick=()=>openSettings('midi');
+
+/* ================= Canciones y partes ================= */
+function snapshot(){const mix={};S.layers.forEach((L,i)=>{mix[i]={vol:L.strip.vol,mute:L.strip.mute,on:L.on,sendA:L.strip.sendA,sendB:L.strip.sendB}});return mix}
+function recall(mix){if(!mix)return;const q={};
+  Object.entries(mix).forEach(([i,m])=>{const L=S.layers[i];if(!L)return;
+    q['l'+i+'.vol']=L.strip.vol=m.vol;q['l'+i+'.mute']=L.strip.mute=m.mute;q['l'+i+'.on']=L.on=m.on;q['l'+i+'.sendA']=L.strip.sendA=m.sendA;q['l'+i+'.sendB']=L.strip.sendB=m.sendB});
+  call('setParams',q);renderStrips()}
+function selectPart(i){const sg=song();if(!sg.parts[i])return;U.cur.part=i;recall(sg.parts[i].mix);saveUi();renderParts();renderTop()}
+function selectSong(i){if(!U.songs[i])return;U.cur.song=i;U.cur.part=0;const sg=song();S.bpm=sg.bpm;S.beats=sg.beats;call('setParams',{bpm:sg.bpm,beats:sg.beats});recall(sg.parts[0]&&sg.parts[0].mix);saveUi();renderParts();renderTop()}
+function renderParts(){
+  const sg=song();
+  $('#parts').innerHTML=sg.parts.map((p,i)=>`<button data-i="${i}" class="${i===U.cur.part?'cur':''}">${esc(p.name)}${p.mix?'':' <span style="font-weight:400;font-size:11px;opacity:.7">· sin mezcla</span>'}</button>`).join('');
+}
+let pressT=0,pressFired=false;
+$('#parts').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;pressFired=false;clearTimeout(pressT);pressT=setTimeout(()=>{pressFired=true;partMenu(+b.dataset.i)},550)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('#parts').addEventListener(ev,()=>clearTimeout(pressT)));
+$('#parts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||pressFired)return;selectPart(+b.dataset.i)});
+async function partMenu(i){const sg=song(),p=sg.parts[i];
+  const r=await dialog({title:'Parte: '+p.name,options:[{label:'Guardar la mezcla actual en esta parte'},{label:'Cambiar nombre'},{label:'Mover hacia arriba'},{label:'Borrar parte'}]});
+  if(r===0){p.mix=snapshot();U.cur.part=i;toast('Mezcla guardada en '+p.name)}
+  if(r===1){const n=await dialog({title:'Nombre de la parte',input:true,value:p.name});if(n)p.name=n}
+  if(r===2&&i>0){[sg.parts[i-1],sg.parts[i]]=[sg.parts[i],sg.parts[i-1]];if(U.cur.part===i)U.cur.part--}
+  if(r===3&&sg.parts.length>1&&await dialog({title:'¿Borrar '+p.name+'?',ok:'Borrar',danger:true})){sg.parts.splice(i,1);U.cur.part=Math.min(U.cur.part,sg.parts.length-1)}
+  saveUi();renderParts();renderTop()}
+$('#partAdd').onclick=async()=>{const n=await dialog({title:'Nueva parte',text:'Guarda la mezcla que tienes ahora en las capas.',input:true,value:['Intro','Verso','Pre-coro','Coro','Puente','Final'][song().parts.length]||'Parte'});
+  if(!n)return;song().parts.push({name:n,mix:snapshot()});U.cur.part=song().parts.length-1;saveUi();renderParts();renderTop()};
+$('#partPrev').onclick=()=>selectPart(U.cur.part-1);
+$('#partNext').onclick=()=>selectPart(U.cur.part+1);
+$('#songPrev').onclick=()=>selectSong(U.cur.song-1);
+$('#songNext').onclick=()=>selectSong(U.cur.song+1);
+$('#songCard').onclick=async()=>{
+  const r=await dialog({title:'Canciones',options:[...U.songs.map((s,i)=>({label:(i+1)+' · '+s.name,cur:i===U.cur.song})),{label:'✎ Editar esta canción'},{label:'+ Nueva canción'},{label:'Borrar esta canción'}]});
+  if(r==null)return;const n=U.songs.length;
+  if(r<n)return selectSong(r);
+  if(r===n){const sg=song();const nm=await dialog({title:'Nombre de la canción',input:true,value:sg.name});if(nm)sg.name=nm;
+    const k=await dialog({title:'Tonalidad',options:NOTE_ES.map(x=>({label:x,cur:x===sg.key}))});if(k!=null)sg.key=NOTE_ES[k]}
+  if(r===n+1){const nm=await dialog({title:'Nueva canción',input:true,value:'Canción '+(n+1)});if(!nm)return;
+    U.songs.splice(U.cur.song+1,0,{name:nm,key:'Do',bpm:Math.round(S.bpm),beats:S.beats,parts:[{name:'Intro',mix:snapshot()},{name:'Verso',mix:null},{name:'Coro',mix:null}]});return selectSong(U.cur.song+1)}
+  if(r===n+2&&n>1&&await dialog({title:'¿Borrar '+song().name+'?',ok:'Borrar',danger:true})){U.songs.splice(U.cur.song,1);return selectSong(Math.min(U.cur.song,U.songs.length-1))}
+  saveUi();renderTop()};
+
+/* ================= Capas ================= */
+function renderStrips(){
+  $('#strips').innerHTML=S.layers.map((L,i)=>{
+    const c=U.layers[i].color,st=L.strip;
+    if(!L.sf)return `<button class="empty" data-edit="${i}" style="--c:${c}"><b>+</b><span>Capa ${i+1}</span></button>`;
+    const zone=L.lo<=0&&L.hi>=127?'Todo':noteName(L.lo)+'–'+noteName(L.hi);
+    return `<div class="strip ${L.on?'':'off'}" style="--c:${c}" data-i="${i}">
+      <button class="hd" data-edit="${i}"><span class="nm"><i></i><b class="ell">${esc(layerName(i))}</b></span>
+      <span style="display:flex;gap:4px;align-items:center;margin-top:4px"><span class="badge">SF2</span><span class="mono" style="font-size:10px;color:var(--mu)">${zone}</span></span>
+      <span class="ell" style="font-size:11px;color:${L.error?'var(--warn)':'var(--tx2)'};margin-top:3px">${esc(L.error?'Falta '+L.sf:L.sf.replace(/\.sf2$/i,''))}</span>
+      <span class="chips" style="margin-top:4px"><span class="${L.eqOn?'act':''}">EQ</span><span class="${L.compOn?'act':''}">CMP</span><span class="${st.sendA>0.01?'act':''}">REV</span></span></button>
+      <div class="fz"><div class="fader" data-f="${i}"><div class="track"></div><div class="zero" style="top:20%"></div><div class="cap" style="top:${(1-st.vol)*100}%"></div></div><div class="meter"><i id="m${i}"></i></div></div>
+      <div class="db mono" id="db${i}">${faderDb(st.vol)} dB</div>
+      <div class="ms"><button class="m ${st.mute?'act':''}" data-m="${i}">M</button><button class="s ${st.solo?'act':''}" data-s="${i}">S</button></div></div>`}).join('');
+  renderZones();
+}
+$('#strips').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]');if(ed)return openEditor(+ed.dataset.edit);
+  const m=e.target.closest('[data-m]');if(m){const i=+m.dataset.m;S.layers[i].strip.mute=!S.layers[i].strip.mute;setParam('l'+i+'.mute',S.layers[i].strip.mute);m.classList.toggle('act')}
+  const s=e.target.closest('[data-s]');if(s){const i=+s.dataset.s;S.layers[i].strip.solo=!S.layers[i].strip.solo;setParam('l'+i+'.solo',S.layers[i].strip.solo);s.classList.toggle('act')}});
+/* fader táctil: se arrastra desde donde esté (no salta al dedo) */
+$('#strips').addEventListener('pointerdown',e=>{
+  const f=e.target.closest('.fz');if(!f)return;const fd=f.querySelector('.fader');const i=+fd.dataset.f;const L=S.layers[i];
+  const r=fd.getBoundingClientRect();const y0=e.clientY,v0=L.strip.vol;let lastTap=fd._t||0;
+  if(performance.now()-lastTap<300){L.strip.vol=.8;setParam('l'+i+'.vol',.8);upd();fd._t=0;return}fd._t=performance.now();
+  f.setPointerCapture(e.pointerId);
+  function upd(){fd.querySelector('.cap').style.top=(1-L.strip.vol)*100+'%';$('#db'+i).textContent=faderDb(L.strip.vol)+' dB'}
+  function mv(ev){L.strip.vol=clamp(v0-(ev.clientY-y0)/r.height,0,1);upd();setParamSoon('l'+i+'.vol',L.strip.vol)}
+  function up(){f.removeEventListener('pointermove',mv);f.removeEventListener('pointerup',up);f.removeEventListener('pointercancel',up)}
+  f.addEventListener('pointermove',mv);f.addEventListener('pointerup',up);f.addEventListener('pointercancel',up)});
+
+/* ================= Zonas y teclado ================= */
+const kbWhite=[];for(let n=KB_LO;n<=KB_HI;n++)if(![1,3,6,8,10].includes(n%12))kbWhite.push(n);
+const xOf=n=>{let w=0;for(const k of kbWhite){if(k>=n)break;w++}return w/kbWhite.length*100};
+function buildKeyboard(){
+  let h='';kbWhite.forEach(n=>h+=`<div class="w" data-n="${n}">${n%12===0?`<span>C${n/12-1}</span>`:''}</div>`);
+  for(let n=KB_LO;n<KB_HI;n++)if([1,3,6,8,10].includes(n%12))h+=`<div class="b" data-n="${n}" style="left:${xOf(n)-1}%"></div>`;
+  $('#kb').innerHTML=h}
+function renderZones(){
+  const n=S.layers.filter(L=>L.sf&&L.on).length;$('#zbars').style.setProperty('--zh',Math.max(3,Math.min(7,Math.floor(40/Math.max(1,n))-3))+'px');
+  $('#zbars').innerHTML=S.layers.map((L,i)=>{if(!L.sf||!L.on)return'';
+    const lo=clamp(L.lo,KB_LO,KB_HI),hi=clamp(L.hi,KB_LO,KB_HI);const a=xOf(lo),b=xOf(hi+1>KB_HI?KB_HI+1:hi+1)||100;
+    const right=hi>=KB_HI?100:b;return `<div class="zbar" data-edit="${i}"><i style="left:${a}%;width:${Math.max(1,right-a)}%;background:${U.layers[i].color}"></i></div>`}).join('')}
+$('#zbars').addEventListener('click',e=>{const z=e.target.closest('[data-edit]');if(z)openEditor(+z.dataset.edit,'zona')});
+const held=new Set();
+function showKey(n,on){const el=$('#kb').querySelector(`[data-n="${n}"]`);if(el)el.classList.toggle('down',on)}
+
+/* ================= Pads atmosféricos ================= */
+function activeSet(){return S.pads.sets.find(s=>s.id===S.pads.active)}
+function renderPads(){
+  const set=activeSet();
+  $('#padSet').textContent=set?'Set: '+set.name+' ▾':(S.pads.sets.length?'Elegir set ▾':'Importar pads');
+  $('#padFade').textContent='Fundido '+U.padFade+' s';
+  $('#padKeys').innerHTML=NOTE_ES.map((n,k)=>{const f=set&&set.files[k];return `<button data-k="${k}" class="${S.pads.key===k?'cur':''} ${set&&!(f&&f.name)?'miss':''}">${n}</button>`}).join('');
+  $('#padVol').querySelector('i').style.width=S.padsStrip.vol*100+'%'}
+$('#padKeys').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;
+  if(!activeSet())return padSetMenu();
+  if(S.pads.key===k){call('padStop',U.padFade);S.pads.key=-1}else{const err=await call('padPlay',k);if(err)return toast(err,true);S.pads.key=k}
+  renderPads()};
+$('#padStop').onclick=()=>{call('padStop',U.padFade);S.pads.key=-1;renderPads()};
+$('#padFade').onclick=()=>{const o=[2,3,4,6,8];U.padFade=o[(o.indexOf(U.padFade)+1)%o.length];setParam('padFade',U.padFade);saveUi();renderPads()};
+async function padSetMenu(){
+  const sets=S.pads.sets;const r=await dialog({title:'Sets de pads',text:sets.length?'':'Aún no tienes pads. Importa un set: un audio (MP3, WAV…) por tonalidad, con la nota en el nombre del archivo.',options:[...sets.map(s=>({label:s.name+' · '+s.files.filter(f=>f.name).length+'/12',cur:s.id===S.pads.active})),{label:'+ Importar un set nuevo'}]});
+  if(r==null)return;if(r<sets.length){await call('padSelect',sets[r].id);await refresh();return}
+  importPads()}
+async function importPads(){const nm=await dialog({title:'Nombre del set',text:'Después eliges los audios en la app Archivos (puedes elegir varios a la vez).',input:true,value:'Cálido'});
+  if(!nm)return;const r=await call('importPads',nm);if(!r)return;await refresh();
+  toast(r.ok&&r.ok.length?`Importados ${r.ok.length} audios en ${nm}`:'No se importó ningún audio',!(r.ok&&r.ok.length))}
+$('#padSet').onclick=padSetMenu;
+slider($('#padVol'),()=>S.padsStrip.vol,v=>{S.padsStrip.vol=v;setParamSoon('pads.vol',v);$('#padVol').querySelector('i').style.width=v*100+'%'});
+function slider(el,get,set){el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const r=el.getBoundingClientRect();
+  const mv=ev=>set(clamp((ev.clientX-r.left)/r.width,0,1));mv(e);
+  const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)};
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})}
+
+/* ================= Editor de capa ================= */
+let ED={i:0,files:[],presets:[],file:'',listen:null};
+async function openEditor(i,focus){
+  ED={i,files:await call('listSf2'),presets:[],file:S.layers[i].sf,listen:null};
+  if(!ED.file&&ED.files.length)ED.file=ED.files[0].file;
+  if(ED.file)ED.presets=(await call('sf2Presets',ED.file)).presets||[];
+  $('#editor').hidden=false;renderEditor()}
+const KN={};
+function knobInner(id,val){const {label,min,max,fmt,cc}=KN[id];const v=clamp((val-min)/(max-min),0,1);
+  const pt=a=>{const r=a*Math.PI/180;return (22+16*Math.cos(r)).toFixed(1)+' '+(22+16*Math.sin(r)).toFixed(1)};
+  const arc=x=>{const a1=135+270*Math.max(x,.01);return `M ${pt(135)} A 16 16 0 ${a1-135>180?1:0} 1 ${pt(a1)}`};
+  return `<svg width="44" height="40" viewBox="0 0 44 40" aria-hidden="true"><path d="${arc(1)}" fill="none" stroke="var(--ln2)" stroke-width="4" stroke-linecap="round"/><path d="${arc(v)}" fill="none" stroke="${cc||'var(--ac)'}" stroke-width="4" stroke-linecap="round"/></svg><span>${label}</span><em class="mono">${fmt(val)}</em>`}
+function knob(id,label,val,min,max,fmt,cc){KN[id]={label,min,max,fmt,cc};return `<div class="knob" data-k="${id}" data-min="${min}" data-max="${max}">${knobInner(id,val)}</div>`}
+function renderEditor(){
+  const i=ED.i,L=S.layers[i],st=L.strip,c=U.layers[i].color;
+  const dB=x=>(x>0?'+':'')+(+x).toFixed(1)+' dB';
+  $('#editor').innerHTML=`<header><button id="edBack">◀ Directo</button><span class="dot" style="width:10px;height:10px;background:${c}"></span><h1>Capa ${i+1} · ${esc(layerName(i))}</h1>
+    <span class="note">Suena al instante. Para guardarlo en una parte, mantén pulsada la parte.</span>
+    <button id="edRename">Nombre y color</button>${L.sf?'<button class="warnb" id="edClear">Quitar sonido</button>':''}</header>
+  <div class="cols" style="grid-template-columns:300px 330px minmax(0,1fr)">
+   <section class="card">
+    <span class="lbl">Fuente del sonido</span>
+    <button class="src on"><b>SoundFont SF2</b><div>Tus archivos .sf2</div></button>
+    <button class="src" disabled style="opacity:.55"><b>Sintetizador Selah</b><div>Llega en la fase 3</div></button>
+    ${INIT.platform!=='android'?'<button class="src" disabled style="opacity:.55"><b>Instrumento AUv3</b><div>Llega en la fase 3 · solo iPad</div></button>':''}
+    <span class="lbl" style="margin-top:6px">Tus SoundFonts</span>
+    <div class="list">${ED.files.map(f=>`<button data-file="${esc(f.file)}" class="${f.file===ED.file?'cur':''}"><span class="ell">${esc(f.file)}</span><span class="sz mono">${f.mb.toFixed(0)} MB</span></button>`).join('')||'<span class="note">Aún no hay archivos. Impórtalos aquí o cópialos en Archivos › En mi iPad › Selah Keys › SoundFonts.</span>'}</div>
+    <button id="edImport" style="height:40px;border-style:dashed;flex:none">+ Importar desde Archivos</button>
+    ${ED.file?`<span class="lbl" style="margin-top:6px">Sonidos de ${esc(ED.file)}</span><div class="presets">${ED.presets.map((p,k)=>`<button data-p="${k}" class="${L.sf===ED.file&&L.preset===k?'cur':''}"><span class="mono" style="font-size:11px;color:var(--mu)">${String(k).padStart(3,'0')}</span>${esc(p)}</button>`).join('')}</div>`:''}
+   </section>
+   <section class="card">
+    <span class="lbl">Zona del teclado</span>
+    <div class="range2"><div><div class="lbl" style="font-size:9.5px">Nota más baja</div><b class="mono">${noteName(L.lo)}</b><button data-listen="lo" class="${ED.listen==='lo'?'listen':''}">${ED.listen==='lo'?'Toca la tecla…':'Tocar en el teclado'}</button></div>
+      <div><div class="lbl" style="font-size:9.5px">Nota más alta</div><b class="mono">${noteName(L.hi)}</b><button data-listen="hi" class="${ED.listen==='hi'?'listen':''}">${ED.listen==='hi'?'Toca la tecla…':'Tocar en el teclado'}</button></div></div>
+    <button id="edFull" style="height:36px">Todo el teclado</button>
+    <div class="row"><span>Octava</span><div class="seg">${[-2,-1,0,1,2].map(o=>`<button data-oct="${o}" class="${L.oct===o?'cur':''}">${o>0?'+'+o:o}</button>`).join('')}</div></div>
+    <div class="row"><span>Semitonos</span><div class="step"><button data-semi="-1">−</button><b class="mono">${L.semi>0?'+':''}${L.semi}</b><button data-semi="1">+</button></div></div>
+    <div class="row"><span>Velocidad</span><div class="seg">${['Suave','Normal','Fuerte'].map((n,k)=>`<button data-vel="${k}" class="${L.vel===k?'cur':''}">${n}</button>`).join('')}</div></div>
+    <div class="row"><span>Pedal de sustain</span><button class="tog ${L.noSus?'':'act'}" id="edSus" aria-label="Pedal de sustain"></button></div>
+    <div class="row"><span>Capa activa</span><button class="tog ${L.on?'act':''}" id="edOn" aria-label="Capa activa"></button></div>
+    <div class="row"><span>Canal MIDI</span><button id="edCh" style="height:40px">${L.midiCh?'Canal '+L.midiCh:'Todos'} ▾</button></div>
+    <span class="note">El canal 16 queda para TouchOSC (mapa fijo de Selah Keys, fase 2).</span>
+   </section>
+   <section class="card">
+    <span class="lbl">Canal</span>
+    <div class="group"><div class="gh"><b>EQ</b><span>graves, medios, agudos y corte de graves</span><button class="tog ${L.eqOn?'act':''}" data-tog="eqOn" aria-label="EQ"></button></div>
+      <div class="knobs">${knob('eq.b1.g','Graves',L.eq[1].g,-12,12,dB)}${knob('eq.b2.g','Medios',L.eq[2].g,-12,12,dB)}${knob('eq.b4.g','Agudos',L.eq[4].g,-12,12,dB)}${knob('eq.b0.f','Corte',L.eq[0].f,20,400,x=>L.eq[0].on?Math.round(x)+' Hz':'Apag.')}</div></div>
+    <div class="group"><div class="gh"><b>Compresor</b><span>empareja la dinámica</span><button class="tog ${L.compOn?'act':''}" data-tog="compOn" aria-label="Compresor"></button></div>
+      <div class="knobs">${knob('comp.thr','Umbral',L.comp.thr,-48,0,x=>Math.round(x)+' dB')}${knob('comp.ratio','Relación',L.comp.ratio,1,10,x=>(+x).toFixed(1)+':1')}${knob('comp.atk','Ataque',L.comp.atk,1,100,x=>Math.round(x)+' ms')}${knob('comp.makeup','Ganancia',L.comp.makeup,0,18,x=>'+'+(+x).toFixed(1)+' dB')}</div></div>
+    <div class="group"><div class="gh"><b>Envíos y mezcla</b><span>reverb y delay compartidos</span></div>
+      <div class="knobs">${knob('sendA','Reverb',st.sendA,0,1,x=>faderDb(x)+' dB','#5CC8F0')}${knob('sendB','Delay',st.sendB,0,1,x=>faderDb(x)+' dB','#5CC8F0')}${knob('pan','Paneo',st.pan,-1,1,x=>Math.abs(x)<.02?'C':(x<0?'I ':'D ')+Math.round(Math.abs(x)*100),'#5CC8F0')}${knob('vol','Volumen',st.vol,0,1,x=>faderDb(x)+' dB','#5CC8F0')}</div></div>
+    <span class="note">Arrastra las perillas hacia arriba o abajo. Doble toque: valor inicial.</span>
+   </section>
+  </div>`;
+}
+const KNOB_DEF={'eq.b1.g':0,'eq.b2.g':0,'eq.b4.g':0,'eq.b0.f':20,'comp.thr':-18,'comp.ratio':3,'comp.atk':10,'comp.makeup':0,sendA:.35,sendB:0,pan:0,vol:.8};
+function kget(L,k){if(k.startsWith('eq.')){const [,b,f]=k.split('.');return L.eq[+b.slice(1)][f]}if(k.startsWith('comp.'))return L.comp[k.slice(5)];return L.strip[k]}
+function kset(i,k,v){const L=S.layers[i];
+  if(k.startsWith('eq.')){const [,b,f]=k.split('.');L.eq[+b.slice(1)][f]=v;if(k==='eq.b0.f'){const on=v>25;if(L.eq[0].on!==on){L.eq[0].on=on;setParam('l'+i+'.eq.b0.on',on)}}}
+  else if(k.startsWith('comp.'))L.comp[k.slice(5)]=v;else L.strip[k]=v;
+  setParamSoon('l'+i+'.'+k,v)}
+$('#editor').addEventListener('pointerdown',e=>{
+  const kn=e.target.closest('.knob');if(!kn)return;const i=ED.i,k=kn.dataset.k,min=+kn.dataset.min,max=+kn.dataset.max,L=S.layers[i];
+  if(performance.now()-(kn._t||0)<300){kset(i,k,KNOB_DEF[k]);renderEditor();return}kn._t=performance.now();
+  const y0=e.clientY,v0=kget(L,k);kn.setPointerCapture(e.pointerId);
+  const mv=ev=>{kset(i,k,clamp(v0+(y0-ev.clientY)/180*(max-min),min,max));kn.innerHTML=knobInner(k,kget(L,k))};
+  const up=()=>{kn.removeEventListener('pointermove',mv);kn.removeEventListener('pointerup',up);kn.removeEventListener('pointercancel',up);renderEditor();renderStrips()};
+  kn.addEventListener('pointermove',mv);kn.addEventListener('pointerup',up);kn.addEventListener('pointercancel',up)});
+$('#editor').addEventListener('click',async e=>{
+  const i=ED.i,L=S.layers[i];const t=e.target.closest('button');if(!t)return;
+  if(t.id==='edBack'){ED.listen=null;$('#editor').hidden=true;renderStrips();return}
+  if(t.dataset.file){ED.file=t.dataset.file;ED.presets=(await call('sf2Presets',ED.file)).presets||[];
+    if(!L.sf){const err=await call('loadSf2',i,ED.file,0);if(err)toast(err,true);await refresh()}
+    renderEditor();return}
+  if(t.dataset.p!==undefined){const err=await call('loadSf2',i,ED.file,+t.dataset.p);if(err)toast(err,true);else{U.layers[i].name='';saveUi()}await refresh();renderEditor();return}
+  if(t.id==='edImport'){const r=await call('importSf2');if(!r)return;ED.files=await call('listSf2');
+    if(r.ok&&r.ok.length){ED.file=r.ok[0];ED.presets=(await call('sf2Presets',ED.file)).presets||[];toast('Importados: '+r.ok.join(', '))}
+    if(r.bad&&r.bad.length)toast('No se importaron (no son .sf2): '+r.bad.join(', '),true);renderEditor();return}
+  if(t.id==='edClear'){if(!await dialog({title:'¿Quitar el sonido de la capa '+(i+1)+'?',ok:'Quitar',danger:true}))return;await call('clearLayer',i);await refresh();renderEditor();return}
+  if(t.id==='edRename'){const n=await dialog({title:'Nombre de la capa',text:'Déjalo vacío para usar el nombre del sonido.',input:true,value:U.layers[i].name});if(n!=null)U.layers[i].name=n;
+    const c=await dialog({title:'Color',options:PALETTE.map((p,k)=>({label:['Lima','Celeste','Violeta','Ámbar','Coral','Turquesa','Rosa','Azul'][k],cur:p===U.layers[i].color}))});if(c!=null)U.layers[i].color=PALETTE[c];
+    saveUi();renderEditor();renderStrips();return}
+  if(t.dataset.listen){ED.listen=ED.listen===t.dataset.listen?null:t.dataset.listen;renderEditor();return}
+  if(t.id==='edFull'){L.lo=0;L.hi=127;call('setParams',{['l'+i+'.lo']:0,['l'+i+'.hi']:127});renderEditor();return}
+  if(t.dataset.oct!==undefined){L.oct=+t.dataset.oct;setParam('l'+i+'.oct',L.oct);renderEditor();return}
+  if(t.dataset.semi){L.semi=clamp(L.semi+ +t.dataset.semi,-12,12);setParam('l'+i+'.semi',L.semi);renderEditor();return}
+  if(t.dataset.vel!==undefined){L.vel=+t.dataset.vel;setParam('l'+i+'.vel',L.vel);renderEditor();return}
+  if(t.id==='edSus'){L.noSus=!L.noSus;setParam('l'+i+'.noSus',L.noSus);renderEditor();return}
+  if(t.id==='edOn'){L.on=!L.on;setParam('l'+i+'.on',L.on);renderEditor();return}
+  if(t.id==='edCh'){const r=await dialog({title:'Canal MIDI de entrada',options:[{label:'Todos',cur:!L.midiCh},...[...Array(15)].map((_,k)=>({label:'Canal '+(k+1),cur:L.midiCh===k+1}))]});if(r!=null){L.midiCh=r;setParam('l'+i+'.midiCh',r);renderEditor()}return}
+  if(t.dataset.tog){L[t.dataset.tog]=!L[t.dataset.tog];setParam('l'+i+'.'+t.dataset.tog,L[t.dataset.tog]);renderEditor();return}
+});
+
+/* ================= Ajustes ================= */
+let SET_TAB='audio';
+async function openSettings(tab){SET_TAB=tab||SET_TAB;DEV=await call('getDeviceInfo')||{};$('#settings').hidden=false;renderSettings()}
+function hs(id,label,val,fmt){return `<div class="hslider"><span>${label}</span><div class="slider" data-hs="${id}"><div class="bar"><i style="width:${clamp(val,0,1)*100}%"></i></div></div><em class="mono">${fmt(val)}</em></div>`}
+async function renderSettings(){
+  const d=DEV,el=$('#settings');
+  const tabs=[['audio','Audio'],['midi','MIDI'],['lib','Biblioteca'],['mix','Efectos y master'],['about','Acerca de']];
+  let body='';
+  if(SET_TAB==='audio')body=`<section class="card"><span class="lbl">Salida de audio</span>
+      <div class="row"><span>Dispositivo</span><b>${esc(d.name||'—')}</b></div>
+      <div class="row"><span>Frecuencia</span><div class="seg">${(d.rates||[]).filter(r=>r>=44100&&r<=48000).map(r=>`<button data-rate="${r}" class="${r===d.rate?'cur':''}">${r/1000} kHz</button>`).join('')}</div></div>
+      <div class="row"><span>Tamaño de buffer</span><div class="seg">${(d.buffers||[]).filter(b=>b>=64&&b<=1024).map(b=>`<button data-buf="${b}" class="${b===d.buffer?'cur':''}">${b}</button>`).join('')}</div></div>
+      <div class="row"><span>Latencia aproximada</span><b class="mono">${d.latencyMs?d.latencyMs.toFixed(1)+' ms':'—'}</b></div>
+      <div class="row"><span>Salidas disponibles</span><b>${d.outputs||2}</b></div>
+      <div class="row"><span>Carga del procesador</span><b class="mono">${Math.round((d.cpu||0)*100)} %${d.overloads?` · ${d.overloads} cortes`:''}</b></div>
+      <span class="note">Si oyes chasquidos, sube el buffer. Con 128 a 48 kHz el retraso es de unos 6 ms.</span></section>
+    <section class="card"><span class="lbl">Metrónomo</span>
+      <div class="row"><span>Click audible</span><button class="tog ${S.clickOn?'act':''}" data-gtog="clickOn" aria-label="Click audible"></button></div>
+      ${hs('clickVol','Volumen',S.clickVol/1.5,()=>Math.round(S.clickVol/1.5*100)+' %')}
+      <div class="row"><span>Salida del click</span><div class="seg"><button data-cout="0" class="${S.clickOut===0?'cur':''}">Principal</button><button data-cout="1" class="${S.clickOut===1?'cur':''}" ${d.outputs>=4?'':'disabled'}>Salidas 3-4</button></div></div>
+      <span class="note">Las salidas 3-4 aparecen con una interfaz USB de 4 salidas: así el click va solo a tus audífonos.</span></section>`;
+  if(SET_TAB==='midi')body=`<section class="card"><span class="lbl">Entradas MIDI</span>
+      <div class="list">${(d.midiInputs||[]).map(n=>`<button><span class="dot ${/session|network|red/i.test(n)?'net':'ok'}"></span>${esc(n)}</button>`).join('')||'<span class="note">No hay teclados conectados.</span>'}</div>
+      <button id="midiRefresh" style="height:40px">Actualizar</button>
+      <span class="note">El Alesis V49 se conecta al iPad mini 5 con el adaptador de Lightning a USB 3 para cámaras (el que tiene puerto de carga). En Android, con un cable USB OTG.</span></section>
+    <section class="card"><span class="lbl">TouchOSC por Wi-Fi</span>
+      <div class="row"><span>Sesión de red MIDI</span><b>${esc(d.networkMidi||(INIT.platform==='ipad'?'Activa':'No disponible aquí'))}</b></div>
+      <span class="note">En TouchOSC (iPad 2): Settings › MIDI › CoreMIDI › Destination: Network Session 1, y conecta con "${esc(d.networkMidi||'este iPad')}". Los dos iPads deben estar en la misma red Wi-Fi.</span>
+      <span class="note">El mapa fijo del canal 16 y Asignar MIDI (MIDI Learn) llegan en la fase 2. Por ahora las notas y el pedal de cualquier entrada ya suenan.</span></section>`;
+  if(SET_TAB==='lib'){const files=await call('listSf2');const total=files.reduce((a,f)=>a+f.mb,0);
+    body=`<section class="card"><span class="lbl">SoundFonts · ${files.length} archivos · ${total.toFixed(0)} MB</span>
+      <div class="list">${files.map(f=>`<button data-del="${esc(f.file)}"><span class="ell">${esc(f.file)}</span><span class="sz mono">${f.mb.toFixed(0)} MB · borrar</span></button>`).join('')||'<span class="note">Sin archivos.</span>'}</div>
+      <button id="libImport" style="height:40px;border-style:dashed">+ Importar desde Archivos</button>
+      <span class="note">También puedes copiarlos en Archivos › En mi iPad › Selah Keys › SoundFonts. En memoria ahora: ${(d.sf2MB||0).toFixed(0)} MB (en el iPad mini 5 conviene no pasar de unos 300 MB).</span></section>
+    <section class="card"><span class="lbl">Pads atmosféricos · ${S.pads.sets.length} sets</span>
+      <div class="list">${S.pads.sets.map(s=>`<button><span class="ell">${esc(s.name)}</span><span class="sz">${s.files.filter(f=>f.name).length}/12${s.files.some(f=>!f.name)?' · falta '+s.files.map((f,k)=>f.name?'':NOTE_ES[k]).filter(Boolean).join(', '):''}</span></button>`).join('')||'<span class="note">Sin sets.</span>'}</div>
+      <div class="grid2"><button id="libPads">+ Importar set</button><button id="libRescan">Volver a buscar</button></div>
+      <span class="note">Cada set es una carpeta en Archivos › En mi iPad › Selah Keys › Pads, con un audio por tonalidad y la nota en el nombre: "Calido C.mp3", "Pad Sol#.mp3", "Warm Db.wav".</span></section>`}
+  if(SET_TAB==='mix')body=`<section class="card"><span class="lbl">Reverb (envío A)</span>
+      ${hs('room','Tamaño',S.room,v=>Math.round(v*100)+' %')}${hs('damp','Brillo',1-S.damp,v=>Math.round(v*100)+' %')}${hs('fxA.vol','Retorno',S.fxA.vol,v=>faderDb(v)+' dB')}
+      <span class="lbl" style="margin-top:8px">Delay (envío B) · sigue el tempo</span>
+      <div class="row"><span>Figura</span><div class="seg">${[[.5,'1/8'],[.75,'1/8 ·'],[1,'1/4'],[1.5,'1/4 ·']].map(([v,n])=>`<button data-div="${v}" class="${Math.abs(S.dlyDiv-v)<.01?'cur':''}">${n}</button>`).join('')}</div></div>
+      ${hs('dlyFb','Repeticiones',S.dlyFb/.9,v=>Math.round(v*100)+' %')}${hs('fxB.vol','Retorno',S.fxB.vol,v=>faderDb(v)+' dB')}</section>
+    <section class="card"><span class="lbl">Master</span>${hs('master.vol','Volumen',S.master.vol,v=>faderDb(v)+' dB')}
+      <span class="note">El master tiene un limitador fijo que evita saturar la salida.</span>
+      <span class="lbl" style="margin-top:8px">Apariencia</span>
+      <div class="row"><span>Tema</span><div class="seg"><button data-theme="noche" class="${U.theme==='noche'?'cur':''}">Noche</button><button data-theme="negro" class="${U.theme==='negro'?'cur':''}">Negro profundo</button></div></div></section>`;
+  if(SET_TAB==='about')body=`<section class="card"><span class="lbl">${esc(INIT.brand||'Selah Keys')} móvil</span>
+      <div class="row"><span>Versión</span><b>${esc(INIT.version||'vista previa')}</b></div>
+      <div class="row"><span>Sistema</span><b>${esc(INIT.platform||'navegador')}</b></div>
+      <span class="note">Fase 1: capas con SoundFont, canal completo, zonas, partes, pads y metrónomo. Siguen: setlist completo y Asignar MIDI (fase 2), Sintetizador Selah y AUv3 (fase 3), Android (fase 4) y Sonuskey (fase 5).</span>
+      <span class="note">SoundFont con TinySoundFont (MIT). Hecho con JUCE.</span></section>`;
+  el.innerHTML=`<header><button id="setBack">◀ Directo</button><h1>Ajustes</h1><span style="flex:1"></span><div class="tabs">${tabs.map(([k,n])=>`<button data-tab="${k}" class="${k===SET_TAB?'on':''}">${n}</button>`).join('')}</div></header>
+    <div class="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))">${body}</div>`;
+}
+const HS={room:[v=>S.room=v,v=>v],damp:[v=>S.damp=1-v,v=>1-v],'fxA.vol':[v=>S.fxA.vol=v,v=>v],'fxB.vol':[v=>S.fxB.vol=v,v=>v],'master.vol':[v=>S.master.vol=v,v=>v],dlyFb:[v=>S.dlyFb=v*.9,v=>v*.9],clickVol:[v=>S.clickVol=v*1.5,v=>v*1.5]};
+$('#settings').addEventListener('pointerdown',e=>{const s=e.target.closest('[data-hs]');if(!s)return;const id=s.dataset.hs;const [apply,map]=HS[id];
+  s.setPointerCapture(e.pointerId);const r=s.getBoundingClientRect();
+  const mv=ev=>{const v=clamp((ev.clientX-r.left)/r.width,0,1);apply(v);setParamSoon(id,map(v));s.querySelector('i').style.width=v*100+'%'};mv(e);
+  const up=()=>{s.removeEventListener('pointermove',mv);s.removeEventListener('pointerup',up);s.removeEventListener('pointercancel',up);renderSettings()};
+  s.addEventListener('pointermove',mv);s.addEventListener('pointerup',up);s.addEventListener('pointercancel',up)});
+$('#settings').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='setBack'){$('#settings').hidden=true;renderAll();return}
+  if(t.dataset.tab){SET_TAB=t.dataset.tab;return renderSettings()}
+  if(t.dataset.rate||t.dataset.buf){const err=await call('setDevice',+(t.dataset.buf||0),+(t.dataset.rate||0));if(err)toast(err,true);DEV=await call('getDeviceInfo');return renderSettings()}
+  if(t.dataset.gtog){S[t.dataset.gtog]=!S[t.dataset.gtog];setParam(t.dataset.gtog,S[t.dataset.gtog]);return renderSettings()}
+  if(t.dataset.cout){S.clickOut=+t.dataset.cout;setParam('clickOut',S.clickOut);return renderSettings()}
+  if(t.dataset.div){S.dlyDiv=+t.dataset.div;setParam('dlyDiv',S.dlyDiv);return renderSettings()}
+  if(t.dataset.theme){U.theme=t.dataset.theme;applyTheme();saveUi();return renderSettings()}
+  if(t.id==='midiRefresh'){DEV=await call('getDeviceInfo');return renderSettings()}
+  if(t.id==='libImport'){const r=await call('importSf2');if(r&&r.ok&&r.ok.length)toast('Importados: '+r.ok.join(', '));if(r&&r.bad&&r.bad.length)toast('No son .sf2: '+r.bad.join(', '),true);return renderSettings()}
+  if(t.dataset.del){if(!await dialog({title:'¿Borrar '+t.dataset.del+'?',text:'Se borra del iPad.',ok:'Borrar',danger:true}))return;const err=await call('deleteSf2',t.dataset.del);if(err)toast(err,true);return renderSettings()}
+  if(t.id==='libPads'){await importPads();return renderSettings()}
+  if(t.id==='libRescan'){await call('padRescan');await refresh();toast('Sets actualizados');return renderSettings()}
+});
+function applyTheme(){const r=document.documentElement.style;
+  const T=U.theme==='negro'?{bg:'#000000',pn:'#0A0A0B',pn2:'#121214',ln:'#1C1C20',ln2:'#2A2A30',well:'#000000'}:{bg:'#0D1015',pn:'#151922',pn2:'#1C212B',ln:'#232835',ln2:'#2F3646',well:'#0A0C10'};
+  if(INIT.brand==='Sonuskey')Object.assign(T,{bg:'#09080F',pn:'#110F19',pn2:'#1A1726',ln:'#1F1C2C',ln2:'#322D45',ac:'#FF3D8B',onac:'#FFFFFF'});
+  Object.entries(T).forEach(([k,v])=>r.setProperty('--'+k,v))}
+
+/* ================= Señales del motor (30 por segundo) ================= */
+onNative('tick',d=>{
+  const m=d.meters;if(m&&S){
+    m.layers.forEach((v,i)=>{const el=document.getElementById('m'+i);if(el)el.style.height=Math.min(100,Math.sqrt(v)*100)+'%'});
+    const dots=$('#beatDots').children;for(let k=0;k<dots.length;k++){dots[k].className=k===m.beat?('lit'+(k===0?' one':'')):''}
+    if(m.padKey!==S.pads.key){S.pads.key=m.padKey;renderPads()}}
+  if(d.midi)for(const [st,a,b] of d.midi){const t=st&0xf0;
+    if(t===0x90&&b>0){held.add(a);showKey(a,true);
+      if(ED.listen&&!$('#editor').hidden){const L=S.layers[ED.i];L[ED.listen]=a;if(L.lo>L.hi){if(ED.listen==='lo')L.hi=a;else L.lo=a}
+        call('setParams',{['l'+ED.i+'.lo']:L.lo,['l'+ED.i+'.hi']:L.hi});ED.listen=null;renderEditor()}}
+    else if(t===0x80||(t===0x90&&b===0)){held.delete(a);showKey(a,false)}}
+});
+async function pollMidi(){if(!$('#settings').hidden)return;const d=await call('getDeviceInfo');if(!d)return;DEV=d;const ins=d.midiInputs||[];
+  $('#dKeys').className='dot'+(ins.some(n=>!/session|network/i.test(n))?' ok':'');$('#dNet').className='dot'+(ins.some(n=>/session|network/i.test(n))?' net':'')}
+
+/* ================= Arranque ================= */
+async function refresh(){S=await call('getState');renderAll()}
+function renderAll(){renderTop();renderStrips();renderParts();renderPads()}
+(async function start(){
+  if(!NATIVE)$('#previewBadge').hidden=false;
+  if(INIT.brand){$('#brand').textContent=INIT.brand;document.title=INIT.brand}
+  $('#ver').textContent=INIT.platform==='android'?'Android':'iPad';
+  try{U=JSON.parse(await call('loadUi')||'null')}catch(e){U=null}
+  U=Object.assign(defaultUi(),U||{});
+  applyTheme();buildKeyboard();
+  S=await call('getState');
+  if(U.padFade)setParam('padFade',U.padFade);
+  renderAll();pollMidi();setInterval(pollMidi,3000);
+})();
+</script>
+</body>
+</html>

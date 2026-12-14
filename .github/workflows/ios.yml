@@ -1,0 +1,65 @@
+name: Compilar para iPad
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  motor:
+    name: Prueba del motor
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: SoundFont de prueba
+        run: |
+          mkdir -p testdata
+          curl -sSL -o testdata/florestan-subset.sf2 https://raw.githubusercontent.com/schellingb/TinySoundFont/main/examples/florestan-subset.sf2
+      - name: Compilar
+        run: |
+          cmake -S . -B build-test -DTEV_BUILD_APP=OFF -DTEV_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-test --parallel
+      - name: Ejecutar
+        run: |
+          ./build-test/EngineTest_artefacts/Release/EngineTest testdata | tee prueba.txt
+          { echo '### Prueba del motor'; echo '```'; cat prueba.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  ipad:
+    name: App para iPad
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar (Xcode, iOS)
+        run: |
+          cmake -S . -B build-ios -G Xcode \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DTEV_BUILD_NUMBER=${{ github.run_number }}
+
+      - name: Compilar (sin firmar)
+        run: |
+          xcodebuild -project build-ios/SelahKeysMovil.xcodeproj -target SelahKeysMovil \
+            -configuration Release -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 60
+
+      - name: Empaquetar .ipa sin firmar
+        run: |
+          APP=$(find build-ios -type d -name "*.app" -path "*Release-iphoneos*" | head -n 1)
+          echo "App: $APP"
+          test -n "$APP"
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          (cd out && zip -qry "Selah-Keys-movil-${{ github.run_number }}-sin-firmar.ipa" Payload)
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Selah-Keys-movil-${{ github.run_number }}-ipad
+          path: out/*.ipa
