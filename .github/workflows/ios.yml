@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: SoundFont de prueba
         run: |
           mkdir -p testdata
@@ -32,7 +32,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Configurar (Xcode, iOS)
         run: |
@@ -47,11 +47,13 @@ jobs:
           xcodebuild -project build-ios/SelahKeysMovil.xcodeproj -target SelahKeysMovil \
             -configuration Release -sdk iphoneos \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tail -n 60
+            build > xcodebuild.log 2>&1 || { tail -n 80 xcodebuild.log; exit 1; }
+          tail -n 20 xcodebuild.log
 
       - name: Empaquetar .ipa sin firmar
         run: |
-          APP=$(find build-ios -type d -name "*.app" -path "*Release-iphoneos*" | head -n 1)
+          find build-ios -type d -name "*.app" -prune | grep -v "\.build/" || true
+          APP=$(find build-ios -type d -name "*.app" -prune | grep -v "\.build/" | grep -i release | head -n 1)
           echo "App: $APP"
           test -n "$APP"
           mkdir -p out/Payload
